@@ -5,17 +5,16 @@ import {
   CakeSlice,
   ChevronLeft,
   ChevronRight,
-  Clock3,
+  HandHeart,
   Heart,
   Images,
-  MapPin,
+  CalendarCheck,
   Menu,
   MessageCircle,
-  UsersRound,
   X,
 } from 'lucide-react'
-import { categories, money, sizes, validPhone, waLink, type Cake } from './data/shop'
-import { Brand, Flourish } from './components/Shared'
+import { categories, money, portionLabel, sizes, validPhone, waLink, type Cake } from './data/shop'
+import { Brand, Disclosure, Flourish, PortionIcon } from './components/Shared'
 import { useShop } from './config/useShop'
 import Wizard from './components/Wizard'
 
@@ -48,6 +47,8 @@ export default function App() {
   const [slide, setSlide] = useState(0)
   const [filter, setFilter] = useState('Todos')
   const [booking, setBooking] = useState<{ cake?: Cake; corporate?: boolean }>()
+  const { flavors, fillings, disabled, whatsapp } = shop.config
+  const available = (names: string[]) => names.filter((n) => !disabled.includes(n)).join(', ')
   const items = shop.items.filter((c) => !c.hidden)
   const real = 'Trabajos reales'
   const filtered = items.filter(
@@ -133,7 +134,10 @@ export default function App() {
               <br />
               <em>que lo sostiene.</em>
             </h1>
-            <p>Cada torta se hornea bajo pedido, con receta de casa y decoración hecha a mano.</p>
+            <p className="hero-description">Tortas personalizadas y decoradas a mano por Ruth y Sheyla.</p>
+            <div className="rating">
+              <strong>★ 4.9</strong> · Familias en Chimbote y Nuevo Chimbote
+            </div>
             <div className="actions">
               <button className="button" onClick={() => reserve()}>
                 Armar y cotizar mi torta en 1 min <ArrowRight size={19} />
@@ -146,17 +150,15 @@ export default function App() {
             <div className="trust">
               <span>
                 <CakeSlice />
-                Horneado bajo pedido
+                Receta casera bajo pedido
               </span>
-              <i />
               <span>
-                <Clock3 />
-                Cupos limitados por día
+                <HandHeart />
+                Relleno generoso a mano
               </span>
-              <i />
               <span>
-                <MapPin />
-                Chimbote y Nuevo Chimbote
+                <CalendarCheck />
+                Separa tu fecha con el 50%
               </span>
             </div>
           </div>
@@ -177,6 +179,19 @@ export default function App() {
               </button>
             ))}
           </div>
+          <div className="portion-guide">
+            <Disclosure title="Guía de porciones">
+              <div className="portion-options">
+                {sizes.map((size, i) => (
+                  <div key={size.name}>
+                    <PortionIcon index={i} />
+                    <strong>{size.name}</strong>
+                    <span>{portionLabel(i)}</span>
+                  </div>
+                ))}
+              </div>
+            </Disclosure>
+          </div>
           <div className="cake-grid">
             {filtered.map((c) => (
               <article key={c.id} className="product">
@@ -192,10 +207,7 @@ export default function App() {
                 <div className="product-text">
                   <h3>{c.name}</h3>
                   <div>
-                    <span>
-                      <UsersRound size={15} />
-                      {sizes[c.size].portions} porciones
-                    </span>
+                    <span>{portionLabel(c.size)}</span>
                     <strong>Desde {money(Math.max(c.price, shop.config.prices[c.size]))}</strong>
                   </div>
                   <button onClick={() => reserve(c)}>
@@ -275,7 +287,65 @@ export default function App() {
             </button>
           </div>
         </section>
+        <section className="faq wrap">
+          <h2 className="ornament">
+            <Flourish />
+            <span>
+              Preguntas <em>frecuentes</em>
+            </span>
+            <Flourish />
+          </h2>
+          <Disclosure title="¿Cómo separar mi fecha?">
+            <p>
+              Elige un día disponible con al menos {shop.config.leadHours} horas de anticipación. Ruth te
+              confirmará el diseño y el precio final por WhatsApp. Reservamos tu fecha al recibir el 50% de
+              adelanto.
+            </p>
+          </Disclosure>
+          <Disclosure title="Sabores y rellenos">
+            <p>
+              <b>Kekes</b> · {available(flavors)}.
+            </p>
+            <p>
+              <b>Rellenos</b> · {available(fillings)}.
+            </p>
+            <p>
+              Si tienes alergias, indícalas al cotizar. Ruth revisará contigo los ingredientes antes de
+              confirmar.
+            </p>
+          </Disclosure>
+          <Disclosure title="Cuidados y traslado">
+            <p>
+              Lleva la caja sobre una superficie plana, a la sombra y lejos del calor. Al recogerla, consulta
+              con Ruth cómo conservarla según el relleno y la decoración.
+            </p>
+          </Disclosure>
+          <Disclosure title="Recojo y delivery">
+            <p>
+              Recoge tu torta en nuestro taller de Nuevo Chimbote o pide delivery en Chimbote y Nuevo
+              Chimbote. Coordinamos por WhatsApp el horario y el costo del envío según la zona.
+            </p>
+          </Disclosure>
+        </section>
       </main>
+      {validPhone(whatsapp) && !booking && (
+        <a
+          className="wa-float"
+          href={waLink(whatsapp, '¡Hola, Ruth! Quiero cotizar una torta personalizada.')}
+          target="_blank"
+          rel="noreferrer"
+          aria-label="Escribir a Ruth por WhatsApp"
+        >
+          <svg viewBox="0 0 32 32" width="30" height="30" fill="none" stroke="currentColor" strokeWidth="2">
+            <path d="M5 23A13 13 0 1 1 10 27.5L3 29.5Z" />
+            <path
+              fill="currentColor"
+              stroke="none"
+              d="M12 9c-.7-.6-2.4-.2-3.2 1.2C6 15.5 17 26.4 22.1 22.4c1.1-.9 1.5-2.6.9-3.1l-3.9-1.9c-.7-.3-1.7 2-2.3 1.8a11 11 0 0 1-4.5-4.6c-.2-.6 2-1.6 1.6-2.3Z"
+            />
+          </svg>
+        </a>
+      )}
       <footer>
         <div className="wrap">
           <Brand />

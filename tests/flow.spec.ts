@@ -26,14 +26,24 @@ test('reserva, cierre en WhatsApp, agenda y cobro sincronizados', async ({ page,
   await admin.getByLabel('PIN de administración').fill(pin)
   await click(admin, 'Entrar al taller')
   await expect(admin.getByText('Hola, Ruth')).toBeVisible()
-  await admin.getByText('Agrega el WhatsApp', { exact: false }).waitFor({ timeout: 15000 })
+
   await fits(admin)
   await click(admin, 'Ajustes')
-  await admin.getByLabel('WhatsApp de Ruth').fill('922222222')
+  await expect(admin.getByLabel('WhatsApp de Ruth')).toHaveValue('51919719683')
   await admin.getByLabel('Yape').fill('933333333')
   await click(admin, 'Guardar ajustes')
   await expect(admin.getByText('Ajustes guardados.')).toBeVisible()
+  const messages: Record<string, unknown>[] = []
+  await page.route('**/prueba-n8n', async (route) => {
+    expect(route.request().method()).toBe('POST')
+    messages.push(route.request().postDataJSON())
+    await route.abort()
+  })
   await page.goto('/')
+  await expect(page.locator('.wa-float')).toHaveAttribute('href', /wa.me\/51919719683/)
+  await click(page, 'Guía de porciones')
+  await expect(page.locator('.portion-options')).toContainText('1 ½ kilos (35–40 porciones)')
+  await click(page, 'Guía de porciones')
   await fits(page)
   await click(page, 'Cumpleaños')
   await expect(page.locator('.product')).toHaveCount(2)
@@ -55,8 +65,11 @@ test('reserva, cierre en WhatsApp, agenda y cobro sincronizados', async ({ page,
   await click(page, 'Continuar')
   await expect(page.locator('.size-list [aria-pressed=true]')).toContainText('Clásica')
   await click(page, 'Continuar')
-  await click(page, 'Red Velvet')
-  await click(page, 'Frutos rojos')
+  await page.getByLabel('Sabor de keke').selectOption('Red Velvet')
+  await page.getByRole('combobox', { name: 'Relleno', exact: true }).selectOption('Frutos rojos')
+  await page.getByRole('button', { name: /Especificaciones y alergias/ }).click()
+  await page.getByLabel('¿Qué debemos tener en cuenta?').fill('Consultar por nueces')
+  await page.getByRole('button', { name: /Extras/ }).click()
   await page.locator('.extra').first().click()
   await expect(page.locator('.wizard-foot strong')).toHaveText('S/ 160')
   await click(page, 'Continuar')
@@ -67,14 +80,44 @@ test('reserva, cierre en WhatsApp, agenda y cobro sincronizados', async ({ page,
   await page.getByLabel('WhatsApp', { exact: true }).fill('+51 944 444 444')
   await click(page, 'Delivery')
   await page.getByPlaceholder('El envío se cotiza por separado').fill('Nuevo Chimbote')
+  await expect(page.locator('.reassurance')).toContainText('No pagas nada')
   await click(page, 'Confirmar pedido')
   await expect(page.locator('.done>strong')).toHaveText(/^VC-[A-Z2-9]{4}$/)
   const code = await page.locator('.done>strong').innerText()
   const link = await page.getByRole('link', { name: 'Confirmar por WhatsApp' }).getAttribute('href')
-  expect(link).toContain('wa.me/51922222222')
+  expect(link).toContain('wa.me/51919719683')
+  await expect.poll(() => messages.length).toBe(1)
+  expect(messages[0]).toMatchObject({
+    codigo: code,
+    clienteNombre: 'Sofía Prueba',
+    clienteWhatsapp: '51944444444',
+    fechaEntrega: date,
+    ocasion: 'Cumpleaños',
+    tamanoPeso: '1 kilo',
+    saborKeke: 'Red Velvet',
+    relleno: 'Frutos rojos',
+    extras: ['Topper personalizado'],
+    ideaDiseno: 'Rosa y crema, para Sofía',
+    modalidadEntrega: 'Delivery',
+    precioEstimado: 160,
+    estado: 'nuevo',
+    createdAt: expect.any(String),
+    especificacionesAlergias: 'Consultar por nueces',
+  })
+  expect(messages[0]).not.toHaveProperty('photo')
+  const saved = await request.get(
+    'http://127.0.0.1:8189/v1/projects/demo-victoriacakes/databases/(default)/documents/vc_pedidos/' + code,
+    { headers: owner },
+  )
+  const doc = (await saved.json()).fields
+  expect(doc.codigo.stringValue).toBe(code)
+  expect(doc.tamanoPeso.stringValue).toBe('1 kilo')
+  expect(doc.estado.stringValue).toBe('nuevo')
+  expect(doc.createdAt.timestampValue).toBeTruthy()
   expect(new URL(link!).searchParams.get('text')).toContain(code)
   await click(admin, 'Pedidos')
   await admin.getByText('Sofía Prueba', { exact: true }).click()
+  await expect(admin.getByText('Consultar por nueces')).toBeVisible()
   await expect(admin.getByAltText('Referencia del cliente')).toBeVisible()
   await admin.getByLabel('Precio final (S/)').fill('180')
   await admin.getByLabel('Adelanto (S/)').fill('90')
@@ -108,7 +151,7 @@ test('reserva, cierre en WhatsApp, agenda y cobro sincronizados', async ({ page,
   await click(page, 'Continuar')
   await page.locator('.size-list button').first().click()
   await click(page, 'Continuar')
-  await expect(button(page, 'Chocolate húmedo')).toHaveCount(0)
+  await expect(page.locator('option').filter({ hasText: 'Chocolate húmedo' })).toHaveCount(0)
   await click(admin, 'Salir')
   await expect(admin.getByText('Acceso al taller')).toBeVisible()
   expect(errors).toEqual([])

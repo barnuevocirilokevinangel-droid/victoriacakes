@@ -1,3 +1,4 @@
+import { pedido } from '../src/data/pedido.ts'
 import test from 'node:test'
 import { readFileSync } from 'node:fs'
 import { initializeTestEnvironment, assertFails, assertSucceeds } from '@firebase/rules-unit-testing'
@@ -15,7 +16,7 @@ test('permisos del taller y validación al guardar', async (t) => {
   const shop = env.authenticatedContext('7NGvoywzglThpKWB9m1UHBJGrj53').firestore()
   const publicDb = env.unauthenticatedContext().firestore()
   const date = shift(limaToday(), 5)
-  const data = {
+  const legacy = {
     code: 'VC-23AB',
     date,
     occasion: 'Boda',
@@ -39,7 +40,16 @@ test('permisos del taller y validación al guardar', async (t) => {
     settled: false,
     createdAt: serverTimestamp(),
   }
-  const path = 'vc_pedidos/' + data.code
+  const data = {
+    ...pedido(legacy),
+    deposit: 0,
+    finalPrice: null,
+    payment: '',
+    settled: false,
+    photo: '',
+    createdAt: serverTimestamp(),
+  }
+  const path = 'vc_pedidos/' + data.codigo
   const order = doc(publicDb, path)
   const blocked = 'vc_fechas_bloqueadas/' + date
   const config = 'vc_config/taller'
@@ -55,21 +65,25 @@ test('permisos del taller y validación al guardar', async (t) => {
   await assertFails(setDoc(order, data))
   await deleteDoc(doc(shop, blocked))
   for (const change of [
-    { date: limaToday() },
-    { date: '2029-02-31' },
+    { fechaEntrega: limaToday() },
+    { fechaEntrega: '2029-02-31' },
     { deposit: 30 },
-    { status: 'confirmado' },
+    { estado: 'confirmado' },
     { foo: 'extra' },
+    { tamanoPeso: '10 kilos' },
+    { clienteWhatsapp: '987654321' },
+    { especificacionesAlergias: 'x'.repeat(401) },
     { photo: 'http://example.com' },
   ])
     await assertFails(setDoc(order, { ...data, ...change }))
+  await assertFails(setDoc(order, legacy))
   await assertSucceeds(setDoc(order, data))
   await assertFails(getDoc(order))
   await assertFails(getDoc(doc(env.authenticatedContext('otra-cuenta').firestore(), path)))
   await assertFails(setDoc(order, data))
   await assertSucceeds(getDoc(doc(shop, path)))
   await assertSucceeds(
-    updateDoc(doc(shop, path), { deposit: 38, finalPrice: 76, status: 'confirmado', payment: 'Yape' }),
+    updateDoc(doc(shop, path), { deposit: 38, finalPrice: 76, estado: 'confirmado', payment: 'Yape' }),
   )
   await env.clearFirestore()
 })

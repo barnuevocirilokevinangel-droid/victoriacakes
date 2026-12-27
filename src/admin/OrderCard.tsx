@@ -6,7 +6,7 @@ import {
   formatDate,
   money,
   round,
-  sizes,
+  portionLabel,
   statusNames,
   templates,
   waLink,
@@ -58,7 +58,7 @@ export default function OrderCard({ order: o, config }: { order: Order; config: 
     setPending(true)
     setFeedback('')
     try {
-      await updateDoc(doc(orders, o.code), { ...draft, status })
+      await updateDoc(doc(orders, o.code), { ...draft, ...(o.legacy ? { status } : { estado: status }) })
       setFeedback('Cambios guardados.')
     } catch {
       setFeedback('No se guardaron los cambios. Inténtalo otra vez.')
@@ -75,7 +75,7 @@ export default function OrderCard({ order: o, config }: { order: Order; config: 
           </small>
           <h3>{o.customer}</h3>
           <p>
-            {formatDate(o.date)} · {o.occasion} · {sizes[o.size].portions} porciones
+            {formatDate(o.date)} · {o.occasion} · {portionLabel(o.size)}
           </p>
           <p>
             {o.flavor} con {o.filling}

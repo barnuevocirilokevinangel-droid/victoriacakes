@@ -153,7 +153,7 @@ export function CatalogEditor({ shop }: { shop: Shop }) {
                 >
                   {sizes.map((s, i) => (
                     <option key={s.name} value={i}>
-                      {s.portions}
+                      {s.weight} · {s.portions}
                     </option>
                   ))}
                 </select>
@@ -268,7 +268,7 @@ export function Settings({ config }: { config: Config }) {
     e.preventDefault()
     const fields = new FormData(e.currentTarget)
     const phone = (key: string) => phoneDigits(String(fields.get(key)))
-    const whatsapp = phone('whatsapp'),
+    const whatsapp = phone('whatsapp') ? '51' + phone('whatsapp') : '',
       yape = phone('yape'),
       plin = phone('plin')
     if (['whatsapp', 'yape', 'plin'].some((key) => String(fields.get(key)).trim() && !validPhone(phone(key))))

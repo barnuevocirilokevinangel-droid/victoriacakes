@@ -53,3 +53,25 @@ test('mensaje y formatos peruanos de contacto', () => {
   assert.equal(new URL(waLink(o.phone, msg)).searchParams.get('text'), msg)
   assert.match(templates(o, { ...initialConfig, plin: o.phone })[0], /Plin al 911111111/)
 })
+
+import { notifyAgent, readOrder, pedido } from '../src/data/pedido.ts'
+test('un pedido antiguo sigue legible y los cuatro pesos se conservan', () => {
+  const old = { code: 'VC-ABC3', phone: '911111111', status: 'nuevo', size: 1 }
+  assert.equal(readOrder(old).legacy, true)
+  for (const [size, weight] of ['½ kilo', '1 kilo', '1 ½ kilos', '2 kilos'].entries()) {
+    const payload = pedido({ ...old, size })
+    assert.equal(payload.tamanoPeso, weight)
+    assert.equal(readOrder(payload).size, size)
+    assert.equal(readOrder(payload).phone, old.phone)
+  }
+})
+test('n8n vacío o sin conexión no interrumpe el pedido', async (t) => {
+  const send = t.mock.method(globalThis, 'fetch', async () => {
+    throw Error('sin conexión')
+  })
+  await notifyAgent(undefined, {})
+  await notifyAgent('  ', {})
+  assert.equal(send.mock.callCount(), 0)
+  await notifyAgent('https://example.invalid', {})
+  assert.equal(send.mock.callCount(), 1)
+})

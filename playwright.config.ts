@@ -13,7 +13,7 @@ export default defineConfig({
   webServer: {
     command: 'npm run dev -- --host 127.0.0.1 --port 5187 --strictPort',
     port: 5187,
-    env: { VITE_USE_EMULATORS: 'true' },
+    env: { VITE_USE_EMULATORS: 'true', VITE_N8N_WEBHOOK_URL: '/prueba-n8n' },
     reuseExistingServer: false,
   },
 })

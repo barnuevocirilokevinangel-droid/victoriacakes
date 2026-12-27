@@ -31,7 +31,7 @@ dialog::backdrop {
 .progress div {
   height: 100%;
   background: #b98752;
-  transition: width 0.3s;
+  transition: width 0.25s ease-out;
 }
 .wizard-body {
   overflow-y: auto;
@@ -338,5 +338,86 @@ input[type='checkbox'] {
   }
   .wizard-foot .button {
     font-size: 12px;
+  }
+}
+
+.wizard-body {
+  animation: advance 0.24s ease-out;
+}
+.wizard-foot strong span {
+  display: inline-block;
+  animation: advance 0.22s ease-out;
+}
+@keyframes advance {
+  from {
+    opacity: 0.3;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+.reassurance,
+.capacity {
+  font-size: 12px;
+  line-height: 1.55;
+  text-align: center;
+  color: #706052;
+}
+.reassurance {
+  max-width: 360px;
+  margin: 10px auto 0;
+}
+.capacity {
+  color: #2f6b4f;
+  margin-top: -5px;
+}
+.capacity strong {
+  display: block;
+}
+.size-list svg {
+  flex: none;
+}
+.size-list strong {
+  white-space: nowrap;
+}
+.size-list small {
+  font-size: 12px;
+}
+.wizard-body .disclosure {
+  border: 1px solid #eae0d5;
+  padding: 0 14px;
+  border-radius: 13px;
+}
+.wizard-body .disclosure > button {
+  padding: 12px 0;
+  font-size: 14px;
+}
+.wizard-body .disclosure small {
+  display: block;
+  color: #786456;
+  font-weight: 500;
+  margin-top: 2px;
+}
+.wizard-body .fold > div > :last-child {
+  margin-bottom: 12px;
+}
+.wizard-body .fold p {
+  margin-top: 8px;
+}
+@media (max-width: 480px) {
+  .size-list button {
+    gap: 9px;
+    padding: 13px 10px;
+  }
+  .size-list svg {
+    width: 33px;
+  }
+  .size-list small {
+    font-size: 11px;
+  }
+  .reassurance {
+    font-size: 11.5px;
   }
 }

@@ -7,12 +7,14 @@ export const categories = [
   'Tortas Clásicas',
 ]
 export const occasions = ['Cumpleaños', 'Bautizo', 'Boda', 'Infantil', 'Aniversario', 'Otro']
+export const officialWhatsApp = '51919719683'
 export const sizes = [
-  { name: 'Mini / Íntima', portions: '10–12' },
-  { name: 'Clásica', portions: '20–25' },
-  { name: 'Celebración', portions: '35–40' },
-  { name: 'Evento / 2 pisos', portions: '50–60+' },
+  { name: 'Mini / Íntima', weight: '½ kilo', portions: '10–12' },
+  { name: 'Clásica', weight: '1 kilo', portions: '20–25' },
+  { name: 'Celebración', weight: '1 ½ kilos', portions: '35–40' },
+  { name: 'Evento / 2 Pisos', weight: '2 kilos', portions: '50–60+' },
 ]
+export const portionLabel = (i: number) => sizes[i].weight + ' (' + sizes[i].portions + ' porciones)'
 export const extras = [
   { name: 'Topper personalizado', price: 15 },
   { name: '6 cupcakes a juego', price: 36 },
@@ -24,7 +26,7 @@ export const initialConfig = {
   flavors: ['Chocolate húmedo', 'Vainilla artesanal', 'Red Velvet', 'Zanahoria con nueces'],
   fillings: ['Manjarblanco de olla', 'Fudge de chocolate', 'Buttercream', 'Frutos rojos'],
   disabled: [] as string[],
-  whatsapp: '',
+  whatsapp: officialWhatsApp,
   yape: '',
   plin: '',
 }
@@ -100,6 +102,8 @@ export interface Order {
   flavor: string
   filling: string
   extras: string[]
+  specifications?: string
+  legacy?: boolean
   idea: string
   advice: boolean
   photo: string
@@ -168,10 +172,11 @@ export function details(o: Order): [string, string][] {
     ['Fecha', formatDate(o.date)],
     ['Ocasión', o.occasion],
     ['Modelo', o.reference || 'Personalizado'],
-    ['Porciones', sizes[o.size].portions + ' · ' + sizes[o.size].name],
+    ['Tamaño', sizes[o.size].name + ' · ' + portionLabel(o.size)],
     ['Keke', o.flavor],
     ['Relleno', o.filling],
     ['Extras', o.extras.join(', ') || 'Sin extras'],
+    ['Especificaciones y alergias', o.specifications || 'Sin indicaciones'],
     [
       'Idea',
       [o.idea, o.advice && 'Quiero asesoría de diseño', o.photo && 'Foto de referencia adjunta al pedido']
@@ -203,9 +208,12 @@ export function templates(o: Order, config: Config) {
     greeting +
       'Tu torta de ' +
       o.flavor +
-      ' para ' +
-      sizes[o.size].portions +
-      ' porciones queda en ' +
+      ' con ' +
+      o.filling +
+      ', de ' +
+      portionLabel(o.size) +
+      ',' +
+      ' queda en ' +
       money(price) +
       '. Para separar la fecha puedes adelantar el 50% (' +
       money(round(price / 2)) +

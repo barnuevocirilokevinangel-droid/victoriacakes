@@ -4,7 +4,7 @@ Tienda en `/` y taller en `/admin`. React con TypeScript, Tailwind, Vite, Fireba
 
 ## Primer uso del taller
 
-1. En **Ajustes** cambia el PIN de acceso y registra el WhatsApp de Ruth, con nueve dígitos. Yape y Plin se guardan aparte para las respuestas privadas. Si falta el WhatsApp, la tienda guarda la solicitud y permite compartir el resumen sin seleccionar un destinatario.
+1. En **Ajustes** cambia el PIN de acceso y comprueba el WhatsApp de Ruth (+51 919 719 683). Puedes editarlo con o sin el prefijo 51. Yape y Plin se guardan aparte para las respuestas privadas. Si falta el WhatsApp, la tienda guarda la solicitud y permite compartir el resumen sin seleccionar un destinatario.
 2. En **Catálogo** revisa precios, modelos y sabores. Los datos iniciales son de muestra. La diferencia entre el precio del modelo y la base de su tamaño se conserva como recargo al cambiar de tamaño. El pedido es un estimado hasta que el taller guarda el precio final.
 3. En **Agenda** marca los días sin cupo. La anticipación se calcula hasta las 9 a. m. de Lima de la fecha elegida. Los días bloqueados conservan sus pedidos existentes. El contador incluye confirmados y en producción.
 4. En **Pedidos** registra el adelanto acumulado, el medio de pago y el precio final antes de confirmar. Al recibir el resto marca **Saldo cobrado en su totalidad**. Los adelantos excluyen cancelados. Los saldos incluyen pedidos confirmados, en producción o entregados. La semana transcurre de lunes a domingo. Los enlaces abren WhatsApp con el texto preparado y requieren que la persona pulse enviar.
@@ -16,7 +16,7 @@ Usa Node.js 24, `npm ci` y una copia de `.env.example` en `.env` con los valores
 - `npm test` verifica fechas, montos, números de teléfono y mensajes.
 - `npm run test:integration` necesita Firebase CLI, Java 21 y Chromium de Playwright (`npx playwright install chromium --only-shell`). Utiliza exclusivamente el proyecto de emulación `demo-victoriacakes` y vacía sus datos de prueba. Los puertos 8189, 9198 y 5187 deben estar libres.
 - `npm run build` comprueba TypeScript y genera `dist`. `npm run preview` permite inspeccionarlo localmente.
-- El webhook n8n opcional recibe el pedido sin foto tras el guardado si se configura `VITE_N8N_WEBHOOK_URL`.
+- El webhook opcional se configura con `VITE_N8N_WEBHOOK_URL`. Consulta el [ejemplo para n8n](docs/n8n.md).
 
 ## Firebase
 

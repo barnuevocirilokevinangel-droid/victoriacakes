@@ -1,3 +1,4 @@
+import { readOrder } from '../data/pedido'
 import { useEffect, useState, type FormEvent } from 'react'
 import { onAuthStateChanged, signInWithEmailAndPassword, signOut, type User } from 'firebase/auth'
 import { deleteDoc, doc, onSnapshot, orderBy, query, setDoc } from 'firebase/firestore'
@@ -11,6 +12,7 @@ import {
   formatDate,
   limaToday,
   money,
+  portionLabel,
   statusNames,
   statuses,
   weekOf,
@@ -113,7 +115,7 @@ function Dashboard() {
       query(orders, orderBy('createdAt', 'desc')),
       (snap) => {
         setLoading(false)
-        setList(snap.docs.map((d) => d.data() as Order))
+        setList(snap.docs.map((d) => readOrder(d.data())))
       },
       fail,
     )
@@ -280,6 +282,8 @@ function Agenda({ list, shop, today }: { list: Order[]; shop: Shop; today: strin
               {statusNames[o.status]} · {o.code}
             </small>
             <h3>{o.customer}</h3>
+            <p>{portionLabel(o.size)}</p>
+            {o.specifications && <p className="notice">Especificaciones y alergias · {o.specifications}</p>}
             <p>
               {o.flavor} · {o.filling}
             </p>

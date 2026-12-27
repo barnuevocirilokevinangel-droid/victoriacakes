@@ -1,3 +1,4 @@
+import { pedido, notifyAgent } from '../data/pedido'
 import { initializeApp } from 'firebase/app'
 import {
   collection,
@@ -63,15 +64,18 @@ export async function createOrder(data: Order) {
   for (let n = 0; ; n++) {
     const order = { ...data, code: orderCode() }
     try {
-      await setDoc(doc(orders, order.code), { ...order, createdAt: serverTimestamp() })
-      if (env.VITE_N8N_WEBHOOK_URL) {
-        void fetch(env.VITE_N8N_WEBHOOK_URL, {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ ...order, photo: undefined }),
-          keepalive: true,
-        }).catch(() => {})
-      }
+      const payload = pedido(order)
+      const { photo, deposit, payment, settled, finalPrice } = order
+      await setDoc(doc(orders, order.code), {
+        ...payload,
+        photo,
+        deposit,
+        payment,
+        settled,
+        finalPrice,
+        createdAt: serverTimestamp(),
+      })
+      void notifyAgent(env.VITE_N8N_WEBHOOK_URL, payload)
       return order
     } catch (e) {
       if (n === 2 || (e as { code?: string }).code !== 'permission-denied') throw e

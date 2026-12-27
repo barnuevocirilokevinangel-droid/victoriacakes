@@ -18,33 +18,34 @@ service cloud.firestore {
       return value is string && value.size() <= max;
     }
     function design(o) {
-      return text(o.reference, 100) && text(o.idea, 800) && o.advice is bool
+      return text(o.modelo, 100) && text(o.ideaDiseno, 800) && o.asesoriaDiseno is bool
         && text(o.photo, 150000) && (o.photo == '' || o.photo.matches('^data:image/jpeg;base64,[A-Za-z0-9+/=]+$')
           || o.photo.matches('^referencias/[a-f0-9-]{36}[.]jpg$'))
-        && o.occasion in ['Cumpleaños','Bautizo','Boda','Infantil','Aniversario','Otro']
-        && o.flavor in shop().flavors && !(o.flavor in shop().disabled)
-        && o.filling in shop().fillings && !(o.filling in shop().disabled)
-        && o.size is int && o.size >= 0 && o.size <= 3
+        && o.ocasion in ['Cumpleaños','Bautizo','Boda','Infantil','Aniversario','Otro']
+        && o.saborKeke in shop().flavors && !(o.saborKeke in shop().disabled)
+        && o.relleno in shop().fillings && !(o.relleno in shop().disabled)
+        && o.tamanoPeso in ['½ kilo', '1 kilo', '1 ½ kilos', '2 kilos']
+        && text(o.especificacionesAlergias, 400)
         && o.extras is list && o.extras.size() <= 3
         && o.extras.hasOnly(['Topper personalizado','6 cupcakes a juego','Velas especiales']);
     }
     function newOrder(o, code) {
-      return o.keys().hasOnly(['code','date','customer','phone','delivery','address','reference',
-        'size','occasion','flavor','filling','extras','idea','advice','photo','estimate','createdAt',
-        'status','finalPrice','deposit','payment','settled'])
-        && code.matches('^VC-[A-HJ-NP-Z2-9]{4}$') && code == o.code
-        && o.createdAt == request.time && o.status == 'nuevo' && o.deposit == 0
+      return o.keys().hasOnly(['codigo','fechaEntrega','clienteNombre','clienteWhatsapp','modalidadEntrega','direccion','modelo',
+        'tamanoPeso','especificacionesAlergias','ocasion','saborKeke','relleno','extras','ideaDiseno','asesoriaDiseno','photo','precioEstimado','createdAt',
+        'estado','finalPrice','deposit','payment','settled'])
+        && code.matches('^VC-[A-HJ-NP-Z2-9]{4}$') && code == o.codigo
+        && o.createdAt == request.time && o.estado == 'nuevo' && o.deposit == 0
         && o.finalPrice == null && o.settled == false && o.payment == ''
-        && o.estimate is number && o.estimate > 0 && o.estimate <= 100000
-        && text(o.customer, 80) && o.customer.size() >= 2 && o.phone.matches('^9[0-9]{8}$')
-        && o.delivery in ['Delivery','Recojo en taller'] && text(o.address, 200)
-        && validDate(o.date) && design(o);
+        && o.precioEstimado is number && o.precioEstimado > 0 && o.precioEstimado <= 100000
+        && text(o.clienteNombre, 80) && o.clienteNombre.size() >= 2 && o.clienteWhatsapp.matches('^519[0-9]{8}$')
+        && o.modalidadEntrega in ['Delivery','Recojo en taller'] && text(o.direccion, 200)
+        && validDate(o.fechaEntrega) && design(o);
     }
     match /vc_pedidos/{code} {
       allow create: if newOrder(request.resource.data, code);
       allow read: if admin();
       allow update: if admin() && request.resource.data.diff(resource.data).affectedKeys()
-        .hasOnly(['status','finalPrice','deposit','payment','settled']);
+        .hasOnly(['codigo' in resource.data ? 'estado' : 'status','finalPrice','deposit','payment','settled']);
     }
     match /vc_fechas_bloqueadas/{date} {
       allow read: if true;

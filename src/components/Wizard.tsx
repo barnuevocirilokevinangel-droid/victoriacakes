@@ -2,15 +2,11 @@ import { useEffect, useRef, useState, type FormEvent } from 'react'
 import {
   ArrowLeft,
   ArrowRight,
-  Cake,
-  CakeSlice,
   Check,
   CheckCircle2,
   CirclePlus,
-  Heart,
   ImagePlus,
   MessageCircle,
-  Package,
   Store,
   Truck,
   X,
@@ -24,6 +20,7 @@ import {
   occasions,
   orderMessage,
   phoneDigits,
+  portionLabel,
   sizes,
   toggle,
   total,
@@ -36,10 +33,9 @@ import { createOrder } from '../config/firebase'
 import { saveReference, thumbnail } from '../config/photos'
 import { useNow, type Shop } from '../config/useShop'
 import Calendar from './Calendar'
-import { Summary } from './Shared'
+import { Disclosure, PortionIcon, Summary } from './Shared'
 
 const titles = ['¿Cuándo celebramos?', '¿Cuántos serán?', 'Elige tus sabores', 'Los últimos detalles']
-const icons = [CakeSlice, Cake, Heart, Package]
 type Props = { cake?: Model; corporate?: boolean; shop: Shop; close: () => void }
 
 function Options({
@@ -76,6 +72,7 @@ export default function Wizard({ cake, corporate, shop, close }: Props) {
   const [flavor, setFlavor] = useState('')
   const [filling, setFilling] = useState('')
   const [selected, setSelected] = useState<string[]>([])
+  const [specifications, setSpecifications] = useState('')
   const [idea, setIdea] = useState(corporate ? 'Pedido para empresa. ' : '')
   const [advice, setAdvice] = useState(false)
   const [photo, setPhoto] = useState('')
@@ -168,6 +165,7 @@ export default function Wizard({ cake, corporate, shop, close }: Props) {
         filling,
         extras: selected,
         idea: idea.trim(),
+        specifications: specifications.trim(),
         advice,
         photo: await saveReference(photo),
         customer: customer.trim(),
@@ -215,7 +213,7 @@ export default function Wizard({ cake, corporate, shop, close }: Props) {
             </div>
           )}
         </div>
-        <div className="wizard-body" ref={body} tabIndex={-1}>
+        <div key={order?.code ?? step} className="wizard-body" ref={body} tabIndex={-1}>
           {order ? (
             <div className="done">
               <CheckCircle2 className="mx-auto text-sage" size={40} />
@@ -246,6 +244,12 @@ export default function Wizard({ cake, corporate, shop, close }: Props) {
                     Elige tu fecha con {config.leadHours} h de anticipación. Primera entrega a las 9 a. m.
                   </p>
                   <Calendar min={min} selected={validDate ? date : ''} blocked={blocked} onChoose={setDate} />
+                  <div className="capacity" role="status">
+                    Cupos limitados por día para cuidar cada detalle
+                    {ready && date && blocked.includes(date) && (
+                      <strong>Ese día se llenó. Elige otra fecha.</strong>
+                    )}
+                  </div>
                   <Options
                     title="¿Qué celebramos?"
                     options={occasions}
@@ -261,7 +265,6 @@ export default function Wizard({ cake, corporate, shop, close }: Props) {
                   </p>
                   <div className="size-list">
                     {sizes.map((s, i) => {
-                      const Icon = icons[i]
                       return (
                         <button
                           key={s.name}
@@ -269,10 +272,10 @@ export default function Wizard({ cake, corporate, shop, close }: Props) {
                           aria-pressed={size === i}
                           onClick={() => setSize(i)}
                         >
-                          <Icon />
+                          <PortionIcon index={i} />
                           <span>
                             {s.name}
-                            <small>{s.portions} porciones</small>
+                            <small>{portionLabel(i)}</small>
                           </span>
                           <strong>{money(basePrice(config, i, cake))}</strong>
                         </button>
@@ -287,10 +290,40 @@ export default function Wizard({ cake, corporate, shop, close }: Props) {
               )}
               {step === 2 && (
                 <>
-                  <Options title="Sabor del keke" options={flavors} value={flavor} choose={setFlavor} />
-                  <Options title="Relleno" options={fillings} value={filling} choose={setFilling} />
-                  <fieldset>
-                    <legend>Extras opcionales</legend>
+                  <p className="caption">
+                    {portionLabel(size)} · {formatDate(date)}
+                  </p>
+                  <label>
+                    Sabor de keke
+                    <select
+                      required
+                      value={flavors.includes(flavor) ? flavor : ''}
+                      onChange={(e) => setFlavor(e.target.value)}
+                    >
+                      <option value="" disabled>
+                        Elige tu sabor
+                      </option>
+                      {flavors.map((n) => (
+                        <option key={n}>{n}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    Relleno
+                    <select
+                      required
+                      value={fillings.includes(filling) ? filling : ''}
+                      onChange={(e) => setFilling(e.target.value)}
+                    >
+                      <option value="" disabled>
+                        Elige tu relleno
+                      </option>
+                      {fillings.map((n) => (
+                        <option key={n}>{n}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <Disclosure title="Extras" hint={selected.length ? selected.join(' · ') : 'Opcional'}>
                     {extras.map((extra) => (
                       <button
                         key={extra.name}
@@ -304,13 +337,31 @@ export default function Wizard({ cake, corporate, shop, close }: Props) {
                         <span className="ml-auto">+ {money(extra.price)}</span>
                       </button>
                     ))}
-                  </fieldset>
+                  </Disclosure>
+                  <Disclosure
+                    title="Especificaciones y alergias"
+                    hint={specifications.trim() ? 'Indicaciones añadidas' : 'Opcional'}
+                  >
+                    <label>
+                      ¿Qué debemos tener en cuenta?
+                      <textarea
+                        rows={3}
+                        maxLength={400}
+                        value={specifications}
+                        placeholder="Ingredientes que debemos revisar, alergias o preferencias…"
+                        onChange={(e) => setSpecifications(e.target.value)}
+                      />
+                    </label>
+                    <p className="caption">
+                      Ruth revisará contigo si podemos atender tu solicitud antes de reservar.
+                    </p>
+                  </Disclosure>
                 </>
               )}
               {step === 3 && (
                 <>
                   <p className="caption">
-                    {formatDate(date)} · {sizes[size].portions} porciones · {flavor} con {filling}
+                    {formatDate(date)} · {portionLabel(size)} · {flavor} con {filling}
                   </p>
                   <label>
                     Cuéntanos tu idea
@@ -447,13 +498,20 @@ export default function Wizard({ cake, corporate, shop, close }: Props) {
                 )}
                 <div className="mr-auto">
                   <small>{size < 0 ? 'Desde' : 'Estimado'}</small>
-                  <strong aria-live="polite">{money(estimate)}</strong>
+                  <strong aria-live="polite">
+                    <span key={estimate}>{money(estimate)}</span>
+                  </strong>
                 </div>
                 <button className="button" type="submit" disabled={saving || !ready}>
                   {saving ? 'Guardando…' : step === 3 ? 'Confirmar pedido' : 'Continuar'}
                   <ArrowRight size={16} />
                 </button>
               </div>
+              {step === 3 && (
+                <p className="reassurance">
+                  No pagas nada en la web · Confirmas diseño y precio final con Ruth por WhatsApp
+                </p>
+              )}
             </>
           )}
         </div>

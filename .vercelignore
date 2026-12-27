@@ -1,0 +1,7 @@
+.local
+.env
+.env.*
+.firebase
+*-debug.log*
+playwright-report
+test-results

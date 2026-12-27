@@ -1,0 +1,342 @@
+dialog {
+  margin: auto;
+  color: inherit;
+  background: white;
+  border: 0;
+}
+dialog::backdrop {
+  background: rgb(51 30 20/0.47);
+  backdrop-filter: blur(5px);
+}
+.wizard {
+  width: min(100%, 548px);
+  max-width: 100%;
+  max-height: 100dvh;
+  border-radius: 23px;
+  --pad: 26px;
+}
+.wizard-form {
+  display: flex;
+  flex-direction: column;
+  max-height: min(94dvh, 850px);
+}
+.wizard-head {
+  padding: 11px var(--pad) 0;
+}
+.progress {
+  background: #eee5dc;
+  height: 3px;
+  margin-top: 7px;
+}
+.progress div {
+  height: 100%;
+  background: #b98752;
+  transition: width 0.3s;
+}
+.wizard-body {
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  outline: none;
+  padding: 22px var(--pad);
+  display: flex;
+  flex-direction: column;
+  gap: 17px;
+}
+.wizard-body > * {
+  flex: none;
+}
+.wizard h2,
+.panel h2,
+.login h2 {
+  font-size: 34px;
+  margin: 0;
+}
+.wizard-body > h2 + .caption {
+  margin-top: -9px;
+}
+.model {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  border-radius: 13px;
+  background: #faf5ee;
+  padding: 6px 12px 6px 6px;
+  font-size: 13px;
+}
+.model img {
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.wizard-foot {
+  padding: 15px var(--pad) max(15px, env(safe-area-inset-bottom));
+  box-shadow: 0 -3px 18px #452c1510;
+  border-top: 1px solid #f1e9df;
+}
+.wizard-foot small,
+.wizard-foot strong {
+  display: block;
+}
+.wizard-foot strong {
+  font-size: 18px;
+}
+.wizard-foot .button {
+  font-size: 13px;
+  padding: 0 18px;
+}
+label,
+legend {
+  display: block;
+  font-size: 13px;
+  font-weight: 650;
+}
+legend {
+  margin-bottom: 10px;
+}
+label:has(input:disabled) {
+  color: #917865;
+}
+input:not([type='checkbox'], [type='file']),
+textarea,
+select {
+  display: block;
+  width: 100%;
+  background: #fffcf8;
+  border: 1px solid #e1d3c6;
+  border-radius: 12px;
+  min-height: 45px;
+  padding: 10px 12px;
+  margin-top: 6px;
+  font-weight: 500;
+  font-size: 16px;
+  min-width: 0;
+}
+textarea {
+  resize: vertical;
+}
+.check {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-weight: 500;
+  cursor: pointer;
+  min-height: 32px;
+}
+input[type='checkbox'] {
+  width: 18px;
+  height: 18px;
+  accent-color: #2f6b4f;
+  flex: none;
+}
+.attach {
+  padding: 9px 16px;
+  border: 1px dashed #b99576;
+  border-radius: 12px;
+  cursor: pointer;
+}
+.attach:focus-within {
+  outline: 2px solid #b98652;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+}
+.calendar {
+  padding: 7px 11px 13px;
+  border: 1px solid #eae0d5;
+  border-radius: 18px;
+  container-type: inline-size;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+  margin: 4px 0 11px;
+  text-align: center;
+}
+.calendar-grid small {
+  color: #947159;
+  font-weight: 650;
+  padding-bottom: 3px;
+}
+.calendar-grid button {
+  min-height: clamp(33px, 10.8cqw, 43px);
+  background: #f2f7f3;
+  border-radius: 10px;
+  color: #2f6b4f;
+  font-size: 13px;
+  position: relative;
+  font-weight: 650;
+}
+.calendar-grid button:disabled {
+  background: #f6f4f2;
+  color: #776d65;
+}
+.calendar-grid button.full {
+  background: #f7e2db;
+  color: #a14830;
+  text-decoration: line-through;
+  opacity: 1;
+}
+.calendar-grid button:not(:disabled):hover {
+  box-shadow: inset 0 0 0 1px #2f6b4f;
+}
+.calendar-grid button[aria-pressed='true'] {
+  background: #2f6b4f;
+  color: white;
+}
+.calendar-grid button b {
+  position: absolute;
+  right: -2px;
+  top: -3px;
+  line-height: 16px;
+  min-width: 16px;
+  border-radius: 50px;
+  font-size: 10px;
+  color: white;
+  background: #a46b39;
+}
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  color: #756052;
+  font-size: 11px;
+}
+.legend span {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #6c967d;
+}
+.legend span + span {
+  background: #e0a594;
+  margin-left: 10px;
+}
+.legend span:nth-child(3) {
+  background: #a46b39;
+}
+.size-list {
+  display: grid;
+  gap: 11px;
+}
+.size-list button,
+.extra {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: 14px;
+  border-radius: 16px;
+  border: 1px solid #eae0d5;
+  padding: 15px;
+  text-align: left;
+  font-weight: 650;
+}
+.size-list strong {
+  margin-left: auto;
+}
+.size-list small {
+  display: block;
+  color: #765f4e;
+  font-weight: 500;
+}
+.size-list svg,
+.extra svg {
+  color: #a97849;
+}
+.extra {
+  font-size: 13px;
+  border: 0;
+  border-radius: 12px;
+  font-weight: 550;
+  padding: 13px 10px;
+  gap: 8px;
+}
+.extra span {
+  font-weight: 700;
+}
+.extra[aria-pressed='true'],
+.size-list [aria-pressed='true'] {
+  background: #faf5ee;
+  box-shadow: inset 0 0 0 1.5px #aa7849;
+}
+.done {
+  display: grid;
+  text-align: center;
+  gap: 14px;
+  overflow-wrap: anywhere;
+}
+.done > strong {
+  font-size: 20px;
+  color: #2f6b4f;
+  letter-spacing: 0.08em;
+}
+.summary {
+  font-size: 13px;
+  text-align: left;
+  overflow-wrap: anywhere;
+}
+.summary div {
+  display: grid;
+  grid-template-columns: minmax(80px, 1fr) 2.2fr;
+  gap: 10px;
+  border-top: 1px solid #f3e8de;
+  padding: 8px 0;
+}
+.summary dt {
+  color: #806652;
+}
+.summary dd {
+  font-weight: 600;
+  white-space: pre-line;
+}
+.notice {
+  border-radius: 12px;
+  background: #fdf0e9;
+  color: #923f27;
+  padding: 10px 14px;
+  font-weight: 600;
+  font-size: 13px;
+  margin-bottom: 10px;
+}
+@media (max-width: 580px) {
+  .wizard {
+    --pad: 19px;
+    border-radius: 22px 22px 0 0;
+    margin: auto 0 0;
+  }
+  .wizard-form {
+    max-height: 96dvh;
+  }
+  .wizard-body {
+    gap: 14px;
+    padding-block: 18px;
+  }
+  .wizard h2 {
+    font-size: 30px;
+  }
+  .wizard-foot .button {
+    padding-inline: 14px;
+    gap: 7px;
+  }
+  .wizard-foot strong {
+    font-size: 16px;
+  }
+  .wizard .choices button {
+    padding: 7px 13px;
+  }
+}
+@media (max-width: 360px) {
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .wizard {
+    --pad: 13px;
+  }
+  .wizard-foot .button {
+    font-size: 12px;
+  }
+}

@@ -1,0 +1,10 @@
+rules_version = '2';
+service firebase.storage {
+  match /b/{bucket}/o {
+    match /referencias/{name} {
+      allow create: if name.matches('^[a-f0-9-]{36}[.]jpg$')
+        && request.resource.size < 150000 && request.resource.contentType == 'image/jpeg';
+      allow read: if request.auth != null && request.auth.uid == '7NGvoywzglThpKWB9m1UHBJGrj53';
+    }
+  }
+}

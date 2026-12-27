@@ -1,0 +1,10 @@
+{
+  "auth": { "providers": { "emailPassword": true } },
+  "firestore": { "rules": "firestore.rules" },
+  "storage": { "rules": "storage.rules" },
+  "emulators": {
+    "auth": { "port": 9198 },
+    "firestore": { "port": 8189 },
+    "ui": { "enabled": false }
+  }
+}

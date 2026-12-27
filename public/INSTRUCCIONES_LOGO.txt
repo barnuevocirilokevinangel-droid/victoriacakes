@@ -1,2 +1,0 @@
-Coloca aquí tu archivo logo.png para que se muestre automáticamente en el Header y Footer de VictoriaCakes.
-Mientras no exista logo.png, la web muestra automáticamente el logotipo tipográfico estilizado "victoriacakes".

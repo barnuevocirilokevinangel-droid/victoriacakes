@@ -7,6 +7,13 @@ dist/
 # Environment variables
 .env
 .env.*
+!.env.example
+.vercel/
+.firebase/
+*-debug.log*
+test-results/
+playwright-report/
+.local/
 
 # Logs & OS files
 npm-debug.log*
